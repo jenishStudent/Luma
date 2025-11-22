@@ -10,6 +10,7 @@ import MapKit
 
 struct VenuesMapView: View {
     @StateObject private var viewModel = VenueViewModel()
+    @Environment(\.dismiss) var dismiss
     @State private var region = MKCoordinateRegion(
         center: CLLocationCoordinate2D(latitude: 37.7749, longitude: -122.4194),
         span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05)
@@ -44,6 +45,18 @@ struct VenuesMapView: View {
             }
             .navigationTitle("Nearby Venues")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button(action: {
+                        HapticManager.shared.lightImpact()
+                        dismiss()
+                    }) {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 28))
+                            .foregroundColor(.secondary)
+                    }
+                }
+            }
         }
     }
 }

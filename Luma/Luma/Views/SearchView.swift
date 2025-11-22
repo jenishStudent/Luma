@@ -56,48 +56,64 @@ struct SearchView: View {
 
                     filterSection
 
-                    LazyVStack(spacing: 16) {
-                        if selectedFilter == .all || selectedFilter == .people {
-                            if !filteredPeople.isEmpty {
-                                sectionHeader(title: "People", count: filteredPeople.count)
+                    if searchText.isEmpty {
+                        EmptyStateView(
+                            icon: "magnifyingglass",
+                            title: "Start Searching",
+                            message: "Search for people, venues, or posts to find what you're looking for"
+                        )
+                        .padding(.bottom, 80)
+                    } else if filteredPeople.isEmpty && filteredVenues.isEmpty && filteredPosts.isEmpty {
+                        EmptyStateView(
+                            icon: "exclamationmark.magnifyingglass",
+                            title: "No Results Found",
+                            message: "Try adjusting your search or check your filters"
+                        )
+                        .padding(.bottom, 80)
+                    } else {
+                        LazyVStack(spacing: 16) {
+                            if selectedFilter == .all || selectedFilter == .people {
+                                if !filteredPeople.isEmpty {
+                                    sectionHeader(title: "People", count: filteredPeople.count)
 
-                                ForEach(filteredPeople.prefix(5)) { user in
-                                    Button(action: {
-                                        selectedUser = user
-                                    }) {
-                                        UserSearchRow(user: user)
+                                    ForEach(filteredPeople.prefix(5)) { user in
+                                        Button(action: {
+                                            selectedUser = user
+                                        }) {
+                                            UserSearchRow(user: user)
+                                        }
+                                    }
+                                }
+                            }
+
+                            if selectedFilter == .all || selectedFilter == .venues {
+                                if !filteredVenues.isEmpty {
+                                    sectionHeader(title: "Venues", count: filteredVenues.count)
+
+                                    ForEach(filteredVenues.prefix(5)) { venue in
+                                        NavigationLink(destination: VenueDetailView(venue: venue)) {
+                                            VenueSearchRow(venue: venue)
+                                        }
+                                        .buttonStyle(PlainButtonStyle())
+                                    }
+                                }
+                            }
+
+                            if selectedFilter == .all || selectedFilter == .posts {
+                                if !filteredPosts.isEmpty {
+                                    sectionHeader(title: "Posts", count: filteredPosts.count)
+
+                                    ForEach(filteredPosts.prefix(5)) { post in
+                                        PostCard(post: post, onLike: {}, onUserTap: {
+                                            selectedUser = post.user
+                                        })
                                     }
                                 }
                             }
                         }
-
-                        if selectedFilter == .all || selectedFilter == .venues {
-                            if !filteredVenues.isEmpty {
-                                sectionHeader(title: "Venues", count: filteredVenues.count)
-
-                                ForEach(filteredVenues.prefix(5)) { venue in
-                                    NavigationLink(destination: VenueDetailView(venue: venue)) {
-                                        VenueSearchRow(venue: venue)
-                                    }
-                                    .buttonStyle(PlainButtonStyle())
-                                }
-                            }
-                        }
-
-                        if selectedFilter == .all || selectedFilter == .posts {
-                            if !filteredPosts.isEmpty {
-                                sectionHeader(title: "Posts", count: filteredPosts.count)
-
-                                ForEach(filteredPosts.prefix(5)) { post in
-                                    PostCard(post: post, onLike: {}, onUserTap: {
-                                        selectedUser = post.user
-                                    })
-                                }
-                            }
-                        }
+                        .padding()
+                        .padding(.bottom, 80)
                     }
-                    .padding()
-                    .padding(.bottom, 80)
                 }
             }
             .background(Color(.systemGroupedBackground))

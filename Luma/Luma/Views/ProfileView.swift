@@ -90,7 +90,7 @@ struct ProfileView: View {
     }
 
     private var profileInfo: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 12) {
             HStack(spacing: 6) {
                 Text(viewModel.user.name)
                     .font(.system(size: 24, weight: .bold))
@@ -103,11 +103,43 @@ struct ProfileView: View {
                 }
             }
 
-            Text(viewModel.user.bio)
+            Text("@\(viewModel.user.username)")
                 .font(.system(size: 14))
                 .foregroundColor(.secondary)
+
+            Text(viewModel.user.bio)
+                .font(.system(size: 15))
+                .foregroundColor(.primary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
+                .lineSpacing(4)
+
+            if !viewModel.user.interests.isEmpty {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(viewModel.user.interests, id: \.self) { interest in
+                            HStack(spacing: 4) {
+                                Image(systemName: "sparkle")
+                                    .font(.system(size: 10))
+                                Text(interest)
+                                    .font(.system(size: 13, weight: .medium))
+                            }
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(
+                                LinearGradient(
+                                    colors: [.purple, .pink],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
+                            .cornerRadius(20)
+                        }
+                    }
+                    .padding(.horizontal, 32)
+                }
+            }
         }
         .padding(.top, 8)
     }

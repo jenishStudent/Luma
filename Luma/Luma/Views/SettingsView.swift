@@ -12,10 +12,44 @@ struct SettingsView: View {
     @AppStorage("notifications_enabled") private var notificationsEnabled = true
     @AppStorage("location_enabled") private var locationEnabled = true
     @AppStorage("dark_mode") private var darkModeEnabled = false
+    @State private var showEditProfile = false
 
     var body: some View {
         NavigationStack {
             List {
+                Section("Profile") {
+                    NavigationLink {
+                        EditProfileView(user: MockDataService.shared.currentUser)
+                    } label: {
+                        HStack(spacing: 12) {
+                            ZStack {
+                                Circle()
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [.purple, .pink, .orange],
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                    .frame(width: 50, height: 50)
+
+                                Image(systemName: MockDataService.shared.currentUser.profileImage)
+                                    .font(.system(size: 22))
+                                    .foregroundColor(.white)
+                            }
+
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(MockDataService.shared.currentUser.name)
+                                    .font(.system(size: 16, weight: .semibold))
+
+                                Text("@\(MockDataService.shared.currentUser.username)")
+                                    .font(.system(size: 14))
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                    }
+                }
+
                 Section("Preferences") {
                     Toggle("Push Notifications", isOn: $notificationsEnabled)
                     Toggle("Location Services", isOn: $locationEnabled)

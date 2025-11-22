@@ -89,6 +89,25 @@ struct VenuesView: View {
 struct VenueCard: View {
     let venue: Venue
 
+    private func calculateDistance(to venue: Venue) -> Double {
+        // Mock user location (San Francisco)
+        let userLat = 37.7749
+        let userLon = -122.4194
+
+        let lat1 = userLat * .pi / 180
+        let lat2 = venue.latitude * .pi / 180
+        let dLat = (venue.latitude - userLat) * .pi / 180
+        let dLon = (venue.longitude - userLon) * .pi / 180
+
+        let a = sin(dLat/2) * sin(dLat/2) +
+                cos(lat1) * cos(lat2) *
+                sin(dLon/2) * sin(dLon/2)
+        let c = 2 * atan2(sqrt(a), sqrt(1-a))
+
+        let earthRadius = 3958.8 // miles
+        return earthRadius * c
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topTrailing) {
@@ -206,15 +225,35 @@ struct VenueCard: View {
                     }
                 }
 
-                HStack(spacing: 4) {
-                    Image(systemName: "mappin.circle.fill")
-                        .font(.system(size: 12))
-                        .foregroundColor(.blue)
+                HStack(spacing: 8) {
+                    HStack(spacing: 4) {
+                        Image(systemName: "mappin.circle.fill")
+                            .font(.system(size: 12))
+                            .foregroundColor(.blue)
 
-                    Text(venue.address)
-                        .font(.system(size: 13))
-                        .foregroundColor(.secondary)
-                        .lineLimit(1)
+                        Text(venue.address)
+                            .font(.system(size: 13))
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                    }
+
+                    Spacer()
+
+                    HStack(spacing: 4) {
+                        Image(systemName: "location.fill")
+                            .font(.system(size: 10))
+                            .foregroundColor(.green)
+
+                        Text(String(format: "%.1f mi", calculateDistance(to: venue)))
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.green)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(
+                        Capsule()
+                            .fill(Color.green.opacity(0.1))
+                    )
                 }
             }
             .padding(16)

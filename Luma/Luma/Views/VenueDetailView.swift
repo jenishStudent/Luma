@@ -19,6 +19,25 @@ struct VenueDetailView: View {
         self.venue = venue
     }
 
+    private func calculateDistance() -> Double {
+        // Mock user location (San Francisco)
+        let userLat = 37.7749
+        let userLon = -122.4194
+
+        let lat1 = userLat * .pi / 180
+        let lat2 = venue.latitude * .pi / 180
+        let dLat = (venue.latitude - userLat) * .pi / 180
+        let dLon = (venue.longitude - userLon) * .pi / 180
+
+        let a = sin(dLat/2) * sin(dLat/2) +
+                cos(lat1) * cos(lat2) *
+                sin(dLon/2) * sin(dLon/2)
+        let c = 2 * atan2(sqrt(a), sqrt(1-a))
+
+        let earthRadius = 3958.8 // miles
+        return earthRadius * c
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -26,6 +45,7 @@ struct VenueDetailView: View {
                 venueInfo
                 interestedUsers
                 venueDetails
+                upcomingEventsSection
                 mapSection
                 actionSection
             }
@@ -146,6 +166,24 @@ struct VenueDetailView: View {
                 Text(venue.address)
                     .font(.system(size: 14))
                     .foregroundColor(.secondary)
+
+                Spacer()
+
+                HStack(spacing: 4) {
+                    Image(systemName: "location.fill")
+                        .font(.system(size: 12))
+                        .foregroundColor(.green)
+
+                    Text(String(format: "%.1f mi away", calculateDistance()))
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundColor(.green)
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(
+                    Capsule()
+                        .fill(Color.green.opacity(0.1))
+                )
             }
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -298,6 +336,56 @@ struct VenueDetailView: View {
         .padding(.top, 12)
     }
 
+    private var upcomingEventsSection: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                HStack(spacing: 6) {
+                    Image(systemName: "calendar.badge.clock")
+                        .font(.system(size: 18))
+                        .foregroundColor(.blue)
+
+                    Text("Upcoming Events")
+                        .font(.system(size: 18, weight: .bold))
+                        .foregroundColor(.primary)
+                }
+
+                Spacer()
+
+                Text("See All")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundColor(.blue)
+            }
+
+            VStack(spacing: 12) {
+                EventCard(
+                    title: "Live Jazz Night",
+                    date: "Tonight, 8:00 PM",
+                    attendees: 24,
+                    icon: "music.note"
+                )
+
+                EventCard(
+                    title: "Wine Tasting Evening",
+                    date: "Tomorrow, 6:00 PM",
+                    attendees: 18,
+                    icon: "wineglass"
+                )
+
+                EventCard(
+                    title: "Weekend Brunch Special",
+                    date: "Saturday, 11:00 AM",
+                    attendees: 32,
+                    icon: "fork.knife"
+                )
+            }
+        }
+        .padding(16)
+        .background(Color(.systemBackground))
+        .cornerRadius(12)
+        .padding(.horizontal, 16)
+        .padding(.top, 12)
+    }
+
     private var mapSection: some View {
         Map(coordinateRegion: .constant(MKCoordinateRegion(
             center: venue.coordinate,
@@ -380,6 +468,76 @@ struct DetailRow: View {
                 .font(.system(size: 15, weight: .medium))
                 .foregroundColor(.primary)
         }
+    }
+}
+
+struct EventCard: View {
+    let title: String
+    let date: String
+    let attendees: Int
+    let icon: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ZStack {
+                Circle()
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.blue.opacity(0.2), Color.purple.opacity(0.2)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .frame(width: 50, height: 50)
+
+                Image(systemName: icon)
+                    .font(.system(size: 20))
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [.blue, .purple],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+            }
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundColor(.primary)
+
+                HStack(spacing: 4) {
+                    Image(systemName: "clock")
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+
+                    Text(date)
+                        .font(.system(size: 13))
+                        .foregroundColor(.secondary)
+                }
+            }
+
+            Spacer()
+
+            HStack(spacing: 4) {
+                Image(systemName: "person.2.fill")
+                    .font(.system(size: 12))
+                    .foregroundColor(.blue)
+
+                Text("\(attendees)")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(.blue)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .background(
+                Capsule()
+                    .fill(Color.blue.opacity(0.1))
+            )
+        }
+        .padding(12)
+        .background(Color(.systemGray6))
+        .cornerRadius(12)
     }
 }
 

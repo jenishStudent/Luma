@@ -23,8 +23,11 @@ struct Venue: Identifiable, Codable, Hashable {
     var interestedUsers: [User]
     let popularityScore: Int
     let tags: [String]
+    let phone: String?
+    let website: String?
+    let hours: String?
 
-    init(id: UUID = UUID(), name: String, category: VenueCategory, address: String, city: String, description: String, images: [String], rating: Double, priceLevel: Int, latitude: Double, longitude: Double, interestedUsers: [User] = [], popularityScore: Int, tags: [String] = []) {
+    init(id: UUID = UUID(), name: String, category: VenueCategory, address: String, city: String, description: String, images: [String], rating: Double, priceLevel: Int, latitude: Double, longitude: Double, interestedUsers: [User] = [], popularityScore: Int, tags: [String] = [], phone: String? = nil, website: String? = nil, hours: String? = nil) {
         self.id = id
         self.name = name
         self.category = category
@@ -39,6 +42,9 @@ struct Venue: Identifiable, Codable, Hashable {
         self.interestedUsers = interestedUsers
         self.popularityScore = popularityScore
         self.tags = tags
+        self.phone = phone
+        self.website = website
+        self.hours = hours
     }
 
     var coordinate: CLLocationCoordinate2D {

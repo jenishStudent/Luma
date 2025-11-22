@@ -13,6 +13,7 @@ struct VenueDetailView: View {
     let venue: Venue
     @Environment(\.dismiss) var dismiss
     @State private var showingInvite = false
+    @State private var showPhotoGallery = false
 
     init(venue: Venue) {
         self.venue = venue
@@ -53,21 +54,31 @@ struct VenueDetailView: View {
         .sheet(isPresented: $showingInvite) {
             InviteFriendsView(venue: venue, interestedUsers: viewModel.matchedFriends)
         }
+        .fullScreenCover(isPresented: $showPhotoGallery) {
+            if !venue.images.isEmpty {
+                PhotoGalleryView(images: venue.images)
+            }
+        }
     }
 
     private var headerImage: some View {
-        Rectangle()
-            .fill(
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.7, green: 0.5, blue: 0.4),
-                        Color(red: 0.6, green: 0.4, blue: 0.3)
-                    ],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
+        Button(action: {
+            HapticManager.shared.lightImpact()
+            showPhotoGallery = true
+        }) {
+            Rectangle()
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.7, green: 0.5, blue: 0.4),
+                            Color(red: 0.6, green: 0.4, blue: 0.3)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
                 )
-            )
-            .frame(height: 300)
+                .frame(height: 300)
+        }
             .overlay(
                 VStack {
                     Spacer()
@@ -149,6 +160,63 @@ struct VenueDetailView: View {
                                 Capsule()
                                     .fill(Color.blue.opacity(0.1))
                             )
+                    }
+                }
+            }
+
+            Divider()
+                .padding(.vertical, 12)
+
+            // Contact Info
+            VStack(alignment: .leading, spacing: 12) {
+                if let hours = venue.hours {
+                    HStack(spacing: 12) {
+                        Image(systemName: "clock.fill")
+                            .font(.system(size: 16))
+                            .foregroundColor(.blue)
+                            .frame(width: 24)
+
+                        Text(hours)
+                            .font(.system(size: 14))
+                            .foregroundColor(.secondary)
+                    }
+                }
+
+                if let phone = venue.phone {
+                    Button(action: {
+                        if let url = URL(string: "tel://\(phone.filter { $0.isNumber })") {
+                            UIApplication.shared.open(url)
+                        }
+                    }) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "phone.fill")
+                                .font(.system(size: 16))
+                                .foregroundColor(.blue)
+                                .frame(width: 24)
+
+                            Text(phone)
+                                .font(.system(size: 14))
+                                .foregroundColor(.blue)
+                        }
+                    }
+                }
+
+                if let website = venue.website {
+                    Button(action: {
+                        if let url = URL(string: "https://\(website)") {
+                            UIApplication.shared.open(url)
+                        }
+                    }) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "globe")
+                                .font(.system(size: 16))
+                                .foregroundColor(.blue)
+                                .frame(width: 24)
+
+                            Text(website)
+                                .font(.system(size: 14))
+                                .foregroundColor(.blue)
+                        }
                     }
                 }
             }

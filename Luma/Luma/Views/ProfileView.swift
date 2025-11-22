@@ -130,7 +130,8 @@ struct ProfileView: View {
     private var actionButtons: some View {
         HStack(spacing: 12) {
             Button(action: {
-                withAnimation {
+                HapticManager.shared.mediumImpact()
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                     viewModel.toggleFollow()
                 }
             }) {

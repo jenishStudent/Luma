@@ -52,7 +52,10 @@ class MockDataService {
             longitude: -122.4194,
             interestedUsers: [suggestedUsers[0], suggestedUsers[1], suggestedUsers[3], suggestedUsers[6]],
             popularityScore: 845,
-            tags: ["Rooftop", "Cocktails", "Sunset Views", "Date Night", "Happy Hour"]
+            tags: ["Rooftop", "Cocktails", "Sunset Views", "Date Night", "Happy Hour"],
+            phone: "(415) 555-0123",
+            website: "www.rooftopgarden.com",
+            hours: "Mon-Thu: 5PM-12AM, Fri-Sat: 5PM-2AM, Sun: 4PM-11PM"
         ),
         Venue(
             name: "Artisan Coffee House",

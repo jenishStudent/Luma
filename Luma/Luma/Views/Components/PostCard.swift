@@ -12,6 +12,7 @@ struct PostCard: View {
     let onLike: () -> Void
     let onUserTap: () -> Void
     @State private var isLiked: Bool = false
+    @State private var showShareSheet = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -33,6 +34,18 @@ struct PostCard: View {
         .onAppear {
             isLiked = post.isLiked
         }
+        .sheet(isPresented: $showShareSheet) {
+            ShareSheet(items: [shareText])
+        }
+    }
+
+    private var shareText: String {
+        var text = "\(post.user.name) (@\(post.user.username)): \(post.content)"
+        if let venue = post.venue {
+            text += "\n\nAt: \(venue.name)"
+        }
+        text += "\n\nShared via Luma"
+        return text
     }
 
     private var postMedia: some View {
@@ -302,6 +315,7 @@ struct PostCard: View {
     private var interactionBar: some View {
         HStack(spacing: 20) {
             Button(action: {
+                HapticManager.shared.mediumImpact()
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
                     isLiked.toggle()
                     onLike()
@@ -331,7 +345,10 @@ struct PostCard: View {
                 }
             }
 
-            Button(action: {}) {
+            Button(action: {
+                HapticManager.shared.lightImpact()
+                showShareSheet = true
+            }) {
                 HStack(spacing: 6) {
                     Image(systemName: "paperplane")
                         .font(.system(size: 22))

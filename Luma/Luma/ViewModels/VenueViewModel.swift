@@ -56,4 +56,9 @@ class VenueViewModel: ObservableObject {
             loadMatchedFriends(for: venues[index])
         }
     }
+
+    func refreshVenues() async {
+        try? await Task.sleep(nanoseconds: 1_000_000_000)
+        loadVenues()
+    }
 }

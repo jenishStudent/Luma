@@ -337,4 +337,72 @@ class MockDataService {
             hashtags: ["foodie", "restaurants", "sf", "foodcritic"]
         )
     ]
+
+    lazy var stories: [Story] = [
+        Story(
+            venue: venues[0],
+            mediaUrl: "https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=600&h=1000&fit=crop",
+            mediaType: .image,
+            timestamp: Date().addingTimeInterval(-1800)
+        ),
+        Story(
+            venue: venues[3],
+            mediaUrl: "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=600&h=1000&fit=crop",
+            mediaType: .image,
+            timestamp: Date().addingTimeInterval(-3600)
+        ),
+        Story(
+            venue: venues[2],
+            mediaUrl: "https://images.unsplash.com/photo-1550966871-3ed3cdb5ed0c?w=600&h=1000&fit=crop",
+            mediaType: .image,
+            timestamp: Date().addingTimeInterval(-5400)
+        ),
+        Story(
+            venue: venues[1],
+            mediaUrl: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600&h=1000&fit=crop",
+            mediaType: .image,
+            timestamp: Date().addingTimeInterval(-7200)
+        ),
+        Story(
+            venue: venues[9],
+            mediaUrl: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&h=1000&fit=crop",
+            mediaType: .image,
+            timestamp: Date().addingTimeInterval(-9000)
+        )
+    ]
+
+    lazy var notifications: [AppNotification] = [
+        AppNotification(
+            type: .like,
+            user: suggestedUsers[1],
+            post: posts[0],
+            timestamp: Date().addingTimeInterval(-300)
+        ),
+        AppNotification(
+            type: .follow,
+            user: suggestedUsers[3],
+            timestamp: Date().addingTimeInterval(-1200)
+        ),
+        AppNotification(
+            type: .venueInterest,
+            user: suggestedUsers[2],
+            venue: venues[0],
+            timestamp: Date().addingTimeInterval(-2400),
+            isRead: true
+        ),
+        AppNotification(
+            type: .comment,
+            user: suggestedUsers[5],
+            post: posts[1],
+            timestamp: Date().addingTimeInterval(-3600),
+            isRead: true
+        ),
+        AppNotification(
+            type: .like,
+            user: suggestedUsers[4],
+            post: posts[2],
+            timestamp: Date().addingTimeInterval(-7200),
+            isRead: true
+        )
+    ]
 }

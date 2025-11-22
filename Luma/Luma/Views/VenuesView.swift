@@ -55,6 +55,9 @@ struct VenuesView: View {
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Discover Places")
             .navigationBarTitleDisplayMode(.large)
+            .refreshable {
+                await viewModel.refreshVenues()
+            }
         }
     }
 

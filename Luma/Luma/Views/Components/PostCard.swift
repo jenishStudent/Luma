@@ -13,15 +13,33 @@ struct PostCard: View {
     let onUserTap: () -> Void
     @State private var isLiked: Bool = false
     @State private var showShareSheet = false
+    @State private var showHeartAnimation = false
+    @State private var isSaved = false
+    @State private var showComments = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             userHeader
 
-            if !post.media.isEmpty {
-                postMedia
-            } else if !post.images.isEmpty {
-                postImage
+            ZStack {
+                if !post.media.isEmpty {
+                    postMedia
+                } else if !post.images.isEmpty {
+                    postImage
+                }
+
+                // Double-tap heart animation
+                if showHeartAnimation {
+                    Image(systemName: "heart.fill")
+                        .font(.system(size: 100))
+                        .foregroundColor(.white)
+                        .shadow(color: .black.opacity(0.3), radius: 10)
+                        .scaleEffect(showHeartAnimation ? 1.0 : 0.5)
+                        .opacity(showHeartAnimation ? 0.0 : 1.0)
+                }
+            }
+            .onTapGesture(count: 2) {
+                handleDoubleTap()
             }
 
             interactionBar
@@ -36,6 +54,27 @@ struct PostCard: View {
         }
         .sheet(isPresented: $showShareSheet) {
             ShareSheet(items: [shareText])
+        }
+        .sheet(isPresented: $showComments) {
+            CommentsView(post: post)
+        }
+    }
+
+    private func handleDoubleTap() {
+        if !isLiked {
+            HapticManager.shared.mediumImpact()
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                isLiked = true
+                onLike()
+            }
+
+            withAnimation(.easeOut(duration: 0.5)) {
+                showHeartAnimation = true
+            }
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                showHeartAnimation = false
+            }
         }
     }
 
@@ -333,7 +372,10 @@ struct PostCard: View {
                 }
             }
 
-            Button(action: {}) {
+            Button(action: {
+                HapticManager.shared.lightImpact()
+                showComments = true
+            }) {
                 HStack(spacing: 6) {
                     Image(systemName: "bubble.right")
                         .font(.system(size: 22))
@@ -361,6 +403,17 @@ struct PostCard: View {
             }
 
             Spacer()
+
+            Button(action: {
+                HapticManager.shared.lightImpact()
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                    isSaved.toggle()
+                }
+            }) {
+                Image(systemName: isSaved ? "bookmark.fill" : "bookmark")
+                    .font(.system(size: 22))
+                    .foregroundColor(isSaved ? .blue : .primary)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)

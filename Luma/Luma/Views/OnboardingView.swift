@@ -10,6 +10,7 @@ import SwiftUI
 struct OnboardingView: View {
     @Binding var showOnboarding: Bool
     @State private var isAnimating = false
+    @State private var showInterestSelection = false
 
     var body: some View {
         ZStack {
@@ -68,8 +69,9 @@ struct OnboardingView: View {
                     .opacity(isAnimating ? 1 : 0)
 
                 Button(action: {
+                    HapticManager.shared.mediumImpact()
                     withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) {
-                        showOnboarding = false
+                        showInterestSelection = true
                     }
                 }) {
                     HStack(spacing: 12) {
@@ -104,6 +106,9 @@ struct OnboardingView: View {
             withAnimation(.easeOut(duration: 0.8)) {
                 isAnimating = true
             }
+        }
+        .fullScreenCover(isPresented: $showInterestSelection) {
+            InterestSelectionView(showOnboarding: $showOnboarding)
         }
     }
 }
